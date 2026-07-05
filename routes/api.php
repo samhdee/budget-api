@@ -1,0 +1,88 @@
+<?php
+
+use App\Http\Controllers\BeneficiariesController;
+use App\Http\Controllers\CategoriesController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ImportController;
+use App\Http\Controllers\LabelsController;
+use App\Http\Controllers\RecurrencesController;
+use App\Http\Controllers\TransactionsController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth:api')->group(function () {
+    Route::controller(DashboardController::class)
+        ->prefix('dashboard')
+        ->group(function () {
+            Route::get('/', 'index')->name('home');
+            Route::post('/filter', 'filter')->name('dashboard_filter');
+            Route::post('/expanses/filter', 'expFilter')->name('dashboard_exp_filter');
+        });
+
+    Route::controller(TransactionsController::class)
+        ->prefix('transactions')
+        ->group(function () {
+            Route::get('/', 'index')->name('transac_index');
+            Route::post('/filter', 'filter')->name('transac_filter');
+            Route::get('/get/{id}', 'get')->name('transac_get');
+            Route::post('/bulk-store', 'bulkStore')->name('transac_bulk_store');
+            Route::post('/bulk-delete', 'bulkDelete')->name('transac_bulk_delete');
+            Route::post('/store', 'store')->name('transac_store');
+            Route::get('/delete/{id}', 'delete')->name('transac_delete');
+        });
+
+    Route::controller(RecurrencesController::class)
+        ->prefix('recurrences')
+        ->group(function () {
+            Route::get('/', 'index')->name('recurrences_index');
+            Route::get('/list', 'list')->name('recurrences_list');
+            Route::get('/get/{id}', 'get')->name('recurrences_get');
+            Route::get('/{id}/transacs/get', 'getTransacs')->name('recurrences_get_transacs');
+            Route::get('/{id}/transacs/search', 'searchTransacs')->name('recurrences_search_transacs');
+            Route::get('/{recurrence_id}/transac/add/{transaction_id}', 'addTransac')->name('recurrences_add_transac');
+            Route::get('/{recurrence_id}/transac/remove/{transaction_id}', 'removeTransac')->name('recurrences_remove_transac');
+            Route::post('/store', 'store')->name('recurrences_store');
+            Route::get('/toggle-active/{recurrence_id}', 'toggleActive')->name('recurrences_toggle_active');
+            Route::post('/bulk-toggle-active', 'toggleActive')->name('recurrences_bulk_toggle_active');
+            Route::get('/detect', 'detectRecurrences')->name('recurrences_detect');
+        });
+
+    Route::controller(BeneficiariesController::class)
+        ->prefix('beneficiaries')
+        ->group(function () {
+            Route::get('/', 'index')->name('benef_index');
+            Route::get('/get/{id}', 'get')->name('benef_get');
+            Route::post('/filter', 'filter')->name('benef_filter');
+            Route::post('/store', 'store')->name('benef_store');
+            Route::post('/bulk-store', 'storeInBulk')->name('benef_bulk_store');
+            Route::get('/sync/categories/{benef_id}', 'syncCategories')->name('benef_categ_sync');
+            Route::post('/sync/categories', 'syncCategories')->name('benef_categ_bulk_sync');
+            Route::get('/sync/labels/{benef_id}', 'syncLabels')->name('benef_label_sync');
+            Route::post('/sync/labels', 'syncLabels')->name('benef_label_bulk_sync');
+            Route::get('/delete/{benef_id}', 'delete')->name('benef_delete');
+        });
+
+    Route::controller(CategoriesController::class)
+        ->prefix('categories')
+        ->group(function () {
+            Route::get('/', 'index')->name('categ_index');
+            Route::get('/get/{id}', 'get')->name('categ_get');
+            Route::post('/store', 'store')->name('categ_store');
+            Route::post('/delete', 'delete')->name('categ_delete');
+        });
+
+    Route::controller(LabelsController::class)
+        ->prefix('labels')
+        ->group(function () {
+            Route::get('/', 'index')->name('labels_index');
+            Route::get('/get/{id}', 'get')->name('label_get');
+            Route::post('/store', 'store')->name('label_store');
+            Route::post('/delete', 'delete')->name('label_delete');
+        });
+
+    Route::controller(ImportController::class)
+        ->prefix('import')
+        ->group(function () {
+            Route::get('/', 'index')->name('import_index');
+            Route::post('/store', 'store')->name('import_store');
+        });
+});
